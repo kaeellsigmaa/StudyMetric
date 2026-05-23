@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyMetric - Analisis Nilai & Pemetaan Peluang SMA Unggulan</title>
+    <!-- Premium Font pairing -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FFB7C5;     /* Soft Blossom Pink */
+            --secondary: #AEC6CF;   /* Soft Sky Blue */
+            --accent: #FFD1DC;      /* Delicate Peach Pink */
+            --bg: #FDFCFB;          /* Ivory Warm Cream */
+            --ink: #2D3142;          /* Slate Dark Charcoal for superior readability */
+            --card-glass: rgba(255, 255, 255, 0.75);
+            --border-glass: rgba(255, 255, 255, 0.5);
+            --shadow: 0 12px 40px -10px rgba(74, 74, 110, 0.08);
+            --shadow-sm: 0 4px 15px -4px rgba(74, 74, 110, 0.05);
+            --text-muted: #6E7582;
+            --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: var(--font-main);
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--ink);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            line-height: 1.5;
+        }
+
+        /* Beautiful Floating Pastel Blobs */
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            z-index: 0;
+            filter: blur(120px);
+            opacity: 0.35;
+            pointer-events: none;
+            transition: all 1.5s ease-in-out;
+        }
+
+        .blob-1 {
+            width: 450px;
+            height: 450px;
+            background: var(--primary);
+            top: -100px;
+            right: -100px;
+            animation: float-slow 20s infinite alternate;
+        }
+
+        .blob-2 {
+            width: 500px;
+            height: 500px;
+            background: var(--secondary);
+            bottom: -150px;
+            left: -100px;
+            animation: float-medium 25s infinite alternate-reverse;
+        }
+
+        .blob-3 {
+            width: 300px;
+            height: 300px;
+            background: var(--accent);
+            top: 40%;
+            left: 30%;
+            animation: float-slow 18s infinite alternate;
+        }
+
+        @keyframes float-slow {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(60px, 40px) scale(1.15); }
+        }
+
+        @keyframes float-medium {
+            0% { transform: translate(0, 0) scale(1.1); }
+            100% { transform: translate(-50px, -60px) scale(0.9); }
+        }
+
+        #root {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+        }
+
+        /* Container Limit and Alignment */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* Glassmorphism Card Style */
+        .glass-card {
+            background: var(--card-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glass);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+        }
+
+        /* UI Views toggles */
+        .view-section {
+            display: none;
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ------------------------------------- */
+        /* UI State 1: Biodata Screen (Centered) */
+        /* ------------------------------------- */
+        #view-biodata {
+            display: none; /* controlled by .active */
+            align-items: center;
+            justify-content: center;
+            min-height: 90vh;
+            padding: 20px;
+        }
+
+        #view-biodata.active {
+            display: flex;
+        }
+
+        #biodata-card {
+            width: 100%;
+            max-width: 480px;
+            padding: 40px 32px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Winking / smiling kitten container */
+        .cat-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, white, var(--accent));
+            border-radius: 50%;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+            border: 2px solid white;
+            position: relative;
+            animation: bob 3s ease-in-out infinite;
+        }
+
+        .cat-badge span {
+            font-size: 50px;
+        }
+
+        .sparkle-decor {
+            position: absolute;
+            font-size: 18px;
+            animation: pulse-sparkle 1.8s infinite;
+        }
+
+        .decor-1 { top: 10px; right: -5px; animation-delay: 0.2s;}
+        .decor-2 { bottom: 12px; left: -10px; animation-delay: 0.8s;}
+
+        @keyframes bob {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(3deg); }
+        }
+
+        @keyframes pulse-sparkle {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.3); opacity: 1; }
+        }
+
+        .title-text {
+            font-size: 34px;
+            font-weight: 800;
+            letter-spacing: -1.2px;
+            color: var(--ink);
+            margin-bottom: 6px;
+            background: linear-gradient(135deg, var(--ink) 30%, #5d6174 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 32px;
+            font-weight: 500;
+        }
+
+        /* Form element aesthetics */
+        .form-field {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .form-field label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+            display: block;
+            color: var(--ink);
+            opacity: 0.85;
+            padding-left: 2px;
+        }
+
+        .form-field input, .form-field select {
+            width: 100%;
+            padding: 13px 16px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: 14px;
+            background: white;
+            outline: none;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--ink);
+            transition: all 0.25s ease;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.015);
+        }
+
+        .form-field input:focus, .form-field select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(255, 183, 197, 0.25), inset 0 2px 4px rgba(0, 0, 0, 0.01);
+            background: #fff;
+        }
+
+        .two-column-inputs {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 16px;
+        }
+
+        /* Custom buttons styling */
+        .btn-main {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #FFB7C5 0%, #FFA8B9 100%);
+            color: #3d1b22;
+            border: none;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            letter-spacing: -0.2px;
+            box-shadow: 0 8px 24px -6px rgba(255, 168, 185, 0.4);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 24px;
+        }
+
+        .btn-main:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px -4px rgba(255, 168, 185, 0.55);
+            background: linear-gradient(135deg, #FFC1CD 0%, #FFB2C1 100%);
+        }
+
+        .btn-main:active {
+            transform: translateY(0);
+        }
+
+        /* ------------------------------------- */
+        /* UI State 2: Dashboard Screen Layout   */
+        /* ------------------------------------- */
+        #view-dashboard {
+            /* display controlled by dynamic class */
+        }
+
+        #view-dashboard.active {
+            display: grid;
+            grid-template-columns: 320px 1fr 310px;
+            gap: 24px;
+            min-height: 85vh;
+        }
+
+        /* Responsiveness for dashboard panels grid */
+        @media (max-width: 1120px) {
+            #view-dashboard.active {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            width: 100%;
+        }
+
+        /* Dashboard Header layout */
+        .dashboard-header {
+            grid-column: span 3;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            padding: 16px 28px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 4px;
+        }
+
+        @media (max-width: 1120px) {
+            .dashboard-header {
+                grid-column: span 1;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+            .dashboard-header .btn-secondary {
+                align-self: flex-end;
+            }
+        }
+
+        .student-info-meta {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .student-avatar-sub {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--primary) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .student-details h2 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--ink);
+            letter-spacing: -0.5px;
+        }
+
+        .student-details p {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .btn-secondary {
+            padding: 11px 20px;
+            background: white;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-radius: 14px;
+            color: var(--ink);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-secondary:hover {
+            background: #fafafa;
+            border-color: rgba(0, 0, 0, 0.1);
+            transform: translateY(-1px);
+        }
+
+        /* Card titles inside panels */
+        .panel-card-title {
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(0,0,0,0.03);
+            padding-bottom: 12px;
+        }
+
+        /* Scrolling subject values input grid */
+        .subject-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+            overflow-y: auto;
+            max-height: 520px;
+            padding-right: 6px;
+        }
+
+        /* Beautiful Scrollbars style */
+        .subject-grid::-webkit-scrollbar, .table-container::-webkit-scrollbar, #ai-messages-box::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .subject-grid::-webkit-scrollbar-thumb, .table-container::-webkit-scrollbar-thumb, #ai-messages-box::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.08);
+            border-radius: 3px;
+        }
+        .subject-grid::-webkit-scrollbar-track, .table-container::-webkit-scrollbar-track, #ai-messages-box::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .subject-row {
+            display: grid;
+            grid-template-columns: 1fr 85px;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 12px;
+            padding: 8px 12px;
+            border: 1px solid rgba(0,0,0,0.01);
+            transition: all 0.2s ease;
+        }
+
+        .subject-row:hover {
+            background: rgba(255, 255, 255, 0.85);
+            border-color: rgba(255, 183, 197, 0.2);
+            transform: scale(1.01);
+        }
+
+        .subject-row label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #4A4D5C;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .subject-input-wrapper {
+            position: relative;
+        }
+
+        .subject-input-wrapper input {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 9px;
+            border: 1px solid rgba(0,0,0,0.07);
+            outline: none;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ink);
+            background: white;
+            transition: all 0.2s ease;
+        }
+
+        .subject-input-wrapper input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255, 183, 197, 0.2);
+        }
+
+        /* ------------------------------------- */
+        /* Middle Column Panel (Dashboard data)  */
+        /* ------------------------------------- */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        @media (max-width: 580px) {
+            .stat-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px 16px;
+            border-radius: 18px;
+            text-align: center;
+            border: 1px solid rgba(0,0,0,0.02);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100px;
+        }
+
+        .stat-val {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--ink);
+            font-family: var(--font-mono);
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+        }
+
+        .stat-lbl {
+            font-size: 10px;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .stat-badge-custom {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.2px;
+            margin-top: 2px;
+        }
+
+        .badge-excellent { background: #E6FDF4; color: #10B981; }
+        .badge-good { background: #EFF6FF; color: #3B82F6; }
+        .badge-warning { background: #FEF3C7; color: #D97706; }
+        .badge-danger { background: #FEF2F2; color: #EF4444; }
+        .badge-neutral { background: #F3F4F6; color: #6B7280; }
+
+        /* Chart Area aesthetics */
+        .chart-card {
+            padding: 20px;
+            margin-top: 4px;
+        }
+
+        .chart-bar-container {
+            display: flex;
+            align-items: flex-end;
+            height: 130px;
+            gap: 8px;
+            margin: 24px 0 12px 0;
+            padding: 0 4px;
+            border-bottom: 2px solid rgba(0,0,0,0.03);
+            position: relative;
+        }
+
+        .chart-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            justify-content: flex-end;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .bar {
+            width: 100%;
+            background: linear-gradient(to top, var(--secondary) 0%, #D4F1F9 100%);
+            border-radius: 6px 6px 0 0;
+            transition: height 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+
+        .chart-col:hover .bar {
+            background: linear-gradient(to top, var(--primary) 0%, #FFD1DC 100%);
+            filter: brightness(0.98);
+        }
+
+        .bar-tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%) translateY(-6px);
+            background: var(--ink);
+            color: white;
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 3px 6px;
+            border-radius: 6px;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            white-space: nowrap;
+            z-index: 100;
+        }
+
+        .chart-col:hover .bar-tooltip {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-2px);
+        }
+
+        .bar-label {
+            font-size: 9.5px;
+            font-weight: 700;
+            margin-top: 8px;
+            color: var(--text-muted);
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        /* Modernized Records Table Layout */
+        .table-view {
+            padding: 24px;
+            margin-top: 4px;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 16px;
+            border: 1px solid rgba(0,0,0,0.05);
+            background: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background: #F8FAFC;
+            padding: 14px 18px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+        }
+
+        td {
+            padding: 14px 18px;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--ink);
+            border-bottom: 1px solid rgba(0,0,0,0.03);
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: #FAFAFB;
+        }
+
+        .action-cell {
+            display: flex;
+            gap: 8px;
+        }
+
+        .actions-btn {
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 12px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-tbl-edit {
+            color: #2563EB;
+            background-color: #EFF6FF;
+        }
+
+        .btn-tbl-edit:hover {
+            color: #1D4ED8;
+            background-color: #DBEAFE;
+        }
+
+        .btn-tbl-delete {
+            color: #DC2626;
+            background-color: #FEF2F2;
+        }
+
+        .btn-tbl-delete:hover {
+            color: #B91C1C;
+            background-color: #FEE2E2;
+        }
+
+        .empty-placeholder {
+            padding: 40px;
+            text-align: center;
+            font-weight: 500;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .empty-placeholder span {
+            display: block;
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        /* ------------------------------------- */
+        /* Column 3 Panel (Asisten Belajar Widget) */
+        /* ------------------------------------- */
+        .assistant-glass-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(240,244,255,0.7) 100%);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            height: 100%;
+        }
+
+        .assistant-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 4px;
+        }
+
+        .assistant-profile-pic {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: white;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            border: 2px solid var(--accent);
+        }
+
+        .assistant-meta h4 {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .assistant-meta p {
+            font-size: 10.5px;
+            font-weight: 600;
+            color: #10B981;
+            text-transform: uppercase;
+            letter-spacing: 0.2px;
+        }
+
+        /* Chat bubbles space */
+        .chat-messages-box {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            height: 310px;
+            overflow-y: auto;
+            padding: 8px 4px;
+            border-radius: 14px;
+        }
+
+        .ai-bubble {
+            background: white;
+            padding: 14px;
+            border-radius: 16px 16px 16px 2px;
+            font-size: 13px;
+            line-height: 1.45;
+            color: var(--ink);
+            border: 1px solid rgba(255, 183, 197, 0.25);
+            box-shadow: var(--shadow-sm);
+            align-self: flex-start;
+            position: relative;
+            max-width: 95%;
+        }
+
+        .user-bubble {
+            background: var(--primary);
+            color: #3d1b22;
+            padding: 10px 14px;
+            border-radius: 16px 16px 2px 16px;
+            font-size: 13px;
+            align-self: flex-end;
+            box-shadow: var(--shadow-sm);
+            max-width: 90%;
+            font-weight: 600;
+        }
+
+        /* Advice suggestions boxes */
+        .advice-badge-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 4px 0;
+            align-self: stretch;
+        }
+
+        .indicator-tag {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: white;
+            border-radius: 12px;
+            font-size: 11.5px;
+            font-weight: 600;
+            border-left: 4px solid var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .indicator-tag.best {
+            border-left-color: #10B981; /* green */
+        }
+        .indicator-tag.focus {
+            border-left-color: #EF4444; /* red */
+        }
+
+        .indicator-tag-title {
+            font-size: 9.5px;
+            text-transform: uppercase;
+            font-weight: 800;
+            color: var(--text-muted);
+            line-height: 1.1;
+        }
+
+        .indicator-tag-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        /* User input at chat footer */
+        .chat-footer {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        .chat-pills-row {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+        }
+        .chat-pills-row::-webkit-scrollbar {
+            height: 0px;
+        }
+
+        .pill-btn {
+            background: white;
+            border: 1px solid rgba(0,0,0,0.05);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--ink);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+        .pill-btn:hover {
+            border-color: var(--primary);
+            background: #FFF5F7;
+            transform: translateY(-0.5px);
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            gap: 8px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            background: white;
+            font-size: 12.5px;
+            font-weight: 500;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .chat-input:focus {
+            border-color: var(--primary);
+        }
+
+        .btn-send-chat {
+            padding: 0 16px;
+            background: var(--ink);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+        .btn-send-chat:hover {
+            opacity: 0.9;
+            transform: scale(1.02);
+        }
+
+        /* ------------------------------------- */
+        /* Confirmation Delete Glass Modal       */
+        /* ------------------------------------- */
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(45, 49, 66, 0.4);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: modalFadeIn 0.25s ease;
+        }
+
+        .modal-backdrop.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background: white;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 360px;
+            padding: 28px 24px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            border: 1px solid rgba(255,255,255,0.8);
+            transform: scale(0.92);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .modal-backdrop.active .modal-card {
+            transform: scale(1);
+        }
+
+        .modal-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+            display: inline-block;
+        }
+
+        .modal-card h3 {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--ink);
+            margin-bottom: 8px;
+        }
+
+        .modal-card p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+            line-height: 1.4;
+        }
+
+        .modal-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .modal-btn {
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        .modal-btn-cancel {
+            background-color: #F3F4F6;
+            color: #4B5563;
+        }
+        .modal-btn-cancel:hover {
+            background: #E5E7EB;
+        }
+
+        .modal-btn-confirm {
+            background-color: #EF4444;
+            color: white;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+        }
+        .modal-btn-confirm:hover {
+            background: #DC2626;
+            box-shadow: 0 6px 16px rgba(239, 68, 68, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Aesthetic Blurred Blobs -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <div id="root">
+        <div class="container">
+
+            <!-- ============================================= -->
+            <!-- VIEW 1: BIODATA INPUT STATE (AESTHETIC PORTAL)-->
+            <!-- ============================================= -->
+            <section id="view-biodata" class="view-section active">
+                <div id="biodata-card" class="glass-card">
+                    <!-- Sparkles decorations -->
+                    <div class="sparkle-decor decor-1">✨</div>
+                    <div class="sparkle-decor decor-2">💫</div>
+                    
+                    <div class="cat-badge">
+                        <span>🐱</span>
+                    </div>
+                    
+                    <h1 class="title-text">StudyMetric</h1>
+                    <p class="subtitle">Sistem Pemetaan Akademik & Peluang Terbuka SMA Favorit</p>
+                    
+                    <!-- Form Fields -->
+                    <div class="form-field">
+                        <label>Nama Siswa</label>
+                        <input type="text" id="in-nama" placeholder="Contoh: Siti Maemunah" autocomplete="off">
+                    </div>
+                    
+                    <div class="form-field">
+                        <label>Nama Pengajar / Wali Kelas</label>
+                        <input type="text" id="in-wali" placeholder="Contoh: Ibu Enny Purwaningsih, S.Pd." autocomplete="off">
+                    </div>
+                    
+                    <div class="two-column-inputs">
+                        <div class="form-field">
+                            <label>Pilihan Kelas</label>
+                            <select id="in-kelas">
+                                <option value="Kelas 7 Semester 1">Kelas 7 Smt 1</option>
+                                <option value="Kelas 7 Semester 2">Kelas 7 Smt 2</option>
+                                <option value="Kelas 8 Semester 1">Kelas 8 Smt 1</option>
+                                <option value="Kelas 8 Semester 2">Kelas 8 Smt 2</option>
+                                <option value="Kelas 9 Semester 1">Kelas 9 Smt 1</option>
+                                <option value="Kelas 9 Semester 2">Kelas 9 Smt 2</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-field">
+                            <label>Tahun Ajaran</label>
+                            <input type="text" id="in-tahun" value="2025/2026" placeholder="Contoh: 2025/2026" autocomplete="off">
+                        </div>
+                    </div>
+                    
+                    <button class="btn-main" onclick="startDashboard()">
+                        Lanjut Isi Nilai <span>→</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ============================================= -->
+            <!-- VIEW 2: HIGH FIDELITY DASHBOARD STATE         -->
+            <!-- ============================================= -->
+            <section id="view-dashboard" class="view-section">
+                
+                <!-- Full-Width Dashboard Header Card -->
+                <header class="dashboard-header">
+                    <div class="student-info-meta">
+                        <div class="student-avatar-sub">🐱</div>
+                        <div class="student-details">
+                            <h2 id="dash-title">Nama Lengkap</h2>
+                            <p id="dash-meta">Kelas | Wali Kelas | Tahun Ajaran</p>
+                        </div>
+                    </div>
+                    <button class="btn-secondary" onclick="backToBiodata()">
+                        🔄 Siswa Baru / Kembali
+                    </button>
+                </header>
+
+                <!-- PANEL COLUMN 1: SUBJECT SCORES ENTER -->
+                <div class="panel">
+                    <div class="glass-card" style="padding: 24px; flex: 1; display: flex; flex-direction: column;">
+                        <h3 class="panel-card-title">📚 Input Nilai Mapel</h3>
+                        
+                        <!-- Auto generated dynamic grade grid fields -->
+                        <div class="subject-grid" id="subject-inputs-container">
+                            <!-- JS script injects standard input rows for 13 subjects here -->
+                        </div>
+                        
+                        <button class="btn-main" style="padding: 14px 16px; margin-top: auto;" id="btn-save" onclick="saveData()">
+                            ✨ Simpan & Analisis
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PANEL COLUMN 2: DATA DISPLAYS & PERFORMANCE STATS -->
+                <div class="panel">
+                    
+                    <!-- Dynamic Stat Boxes -->
+                    <div class="stat-grid">
+                        <div class="stat-card">
+                            <div class="stat-lbl">Catatan Rata-Rata</div>
+                            <div class="stat-val" id="val-avg">0</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-lbl">Peringkat Paralel</div>
+                            <div class="stat-val" id="val-rank">-</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-lbl">Prediksi Peluang SMA</div>
+                            <div class="stat-badge-custom badge-neutral" id="val-status">-</div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Trending Chart -->
+                    <div class="glass-card chart-card">
+                        <h3 class="panel-card-title" style="margin-bottom: 0;">📈 Tren Nilai Akademik</h3>
+                        
+                        <div class="chart-bar-container" id="chart-bars-target">
+                            <!-- Visual column bars dynamically generated by JS -->
+                        </div>
+                        <p style="font-size: 11px; color: var(--text-muted); text-align: center; font-weight: 500;">
+                            Gerakkan kursor di atas batang grafik untuk info detil nilai mapel
+                        </p>
+                    </div>
+
+                    <!-- High Performance Ranking and History Table -->
+                    <div class="glass-card table-view">
+                        <h3 class="panel-card-title">📋 Data Nilai & Ranking Paralel</h3>
+                        
+                        <div class="table-container">
+                            <table id="records-table">
+                                <thead>
+                                    <tr>
+                                        <th>Siswa</th>
+                                        <th>Kelas / Smt</th>
+                                        <th>Rata-Rata</th>
+                                        <th>Ranking</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-body-target">
+                                    <!-- Saved students records loaded here -->
+                                </tbody>
+                            </table>
+                            
+                            <div class="empty-placeholder" id="empty-msg">
+                                <span>📚</span>
+                                Belum ada data ranking
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANEL COLUMN 3: CAT STUDY ASSISTANT -->
+                <div class="panel">
+                    <div class="glass-card assistant-glass-card">
+                        <div class="assistant-profile">
+                            <div class="assistant-profile-pic">🐱</div>
+                            <div class="assistant-meta">
+                                <h4>Kitten Assistant</h4>
+                                <p>● Online</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Precalculated specific subject highlights -->
+                        <div class="advice-badge-container">
+                            <div class="indicator-tag best">
+                                <div style="flex: 1;">
+                                    <div class="indicator-tag-title">Sangat Unggul ✨</div>
+                                    <div class="indicator-tag-name" id="best-subject-lbl">-</div>
+                                </div>
+                            </div>
+                            <div class="indicator-tag focus">
+                                <div style="flex: 1;">
+                                    <div class="indicator-tag-title">Perlu Peningkatan Belajar 📚</div>
+                                    <div class="indicator-tag-name" id="worst-subject-lbl">-</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chat Messages Screen -->
+                        <div class="chat-messages-box" id="ai-messages-box">
+                            <div class="ai-bubble">
+                                Halo! Masukkan nilaimu terlebih dahulu, biar aku bisa memberi saran belajar terarah dan memetakan peluang lolos ke SMA favorit impianmu! 🐱✨📚
+                            </div>
+                        </div>
+
+                        <!-- Footer actions with pills -->
+                        <div class="chat-footer">
+                            <div class="chat-pills-row">
+                                <button class="pill-btn" onclick="sendQuickPill('Tips Belajar')">💡 Tips Belajar</button>
+                                <button class="pill-btn" onclick="sendQuickPill('Motivasi Hari Ini')">🔥 Motivasi</button>
+                                <button class="pill-btn" onclick="sendQuickPill('Analisis Peluang SMA')">🏆 Peluang SMA</button>
+                            </div>
+                            
+                            <div class="chat-input-wrapper">
+                                <input type="text" id="chat-input-el" placeholder="Tanyakan saran belajar..." class="chat-input" onkeydown="if(event.key === 'Enter') sendCustomChat()">
+                                <button class="btn-send-chat" onclick="sendCustomChat()">Kirim</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+        </div>
+    </div>
+
+    <!-- Confirm Modal Glass Backdrop popup -->
+    <div class="modal-backdrop" id="modal-delete-backdrop">
+        <div class="modal-card">
+            <span class="modal-icon">⚠️</span>
+            <h3>Hapus Data Siswa ini?</h3>
+            <p>Data nilai siswa yang dihapus akan hilang dari perhitungan ranking secara permanen. Apakah kamu yakin?</p>
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn-cancel" onclick="closeDeleteModal()">Batal</button>
+                <button class="modal-btn modal-btn-confirm" onclick="applyDeleteData()">Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Standard Indonesian Subject Lists
+        const listMapel = [
+            "Pendidikan Agama Islam", 
+            "Pendidikan Pancasila", 
+            "Bahasa Indonesia",
+            "Tahfidzul Qur’an", 
+            "Matematika", 
+            "Ilmu Pengetahuan Alam",
+            "Bahasa Inggris", 
+            "Ilmu Pengetahuan Sosial", 
+            "Informatika",
+            "Bahasa Arab", 
+            "PJOK", 
+            "Prakarya", 
+            "Robotika"
+        ];
+
+        // Unique short tags for elegant chart display
+        const mapelShort = {
+            "Pendidikan Agama Islam": "PAI",
+            "Pendidikan Pancasila": "Pancasila",
+            "Bahasa Indonesia": "B.Indo",
+            "Tahfidzul Qur’an": "Tahfidz",
+            "Matematika": "MTK",
+            "Ilmu Pengetahuan Alam": "IPA",
+            "Bahasa Inggris": "B.Ingg",
+            "Ilmu Pengetahuan Sosial": "IPS",
+            "Informatika": "Infor",
+            "Bahasa Arab": "B.Arab",
+            "PJOK": "PJOK",
+            "Prakarya": "Prakarya",
+            "Robotika": "Robotik"
+        };
+
+        // Reactive Local State Management (Starting completely empty with no dummy/hardcoded mock data)
+        let dataset = [];
+        let editingId = null;
+        let pendingDeleteId = null;
+
+        // Automatically initialize form inputs on window load
+        window.addEventListener('DOMContentLoaded', () => {
+            const container = document.getElementById('subject-inputs-container');
+            container.innerHTML = '';
+            
+            listMapel.forEach((mapel) => {
+                const row = document.createElement('div');
+                row.className = 'subject-row';
+                row.innerHTML = `
+                    <label title="${mapel}">${mapel}</label>
+                    <div class="subject-input-wrapper">
+                        <input type="number" class="mapel-score-field" data-mapel="${mapel}" placeholder="0-100" min="0" max="100" />
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        });
+
+        // Navigation Views Controller
+        function startDashboard() {
+            const namaVal = document.getElementById('in-nama').value.trim();
+            const waliVal = document.getElementById('in-wali').value.trim();
+            const kelasVal = document.getElementById('in-kelas').value;
+            const tahunVal = document.getElementById('in-tahun').value.trim();
+
+            if (!namaVal) {
+                alert('Silakan isi Nama Siswa terlebih dahulu!');
+                return;
+            }
+            if (!waliVal) {
+                alert('Silakan isi Nama Pengajar / Wali Kelas!');
+                return;
+            }
+            if (!tahunVal) {
+                alert('Silakan isi Tahun Ajaran!');
+                return;
+            }
+
+            // Sync Header text labels
+            document.getElementById('dash-title').innerText = namaVal;
+            document.getElementById('dash-meta').innerText = `${kelasVal} | Wali: ${waliVal} | TA: ${tahunVal}`;
+
+            // Switch views
+            document.getElementById('view-biodata').classList.remove('active');
+            document.getElementById('view-dashboard').classList.add('active');
+
+            // Render current table state
+            renderTable();
+        }
+
+        function backToBiodata() {
+            // Restore views
+            document.getElementById('view-biodata').classList.add('active');
+            document.getElementById('view-dashboard').classList.remove('active');
+            
+            // Empty grade inputs
+            resetGradeInputs();
+            editingId = null;
+            document.getElementById('btn-save').innerHTML = "✨ Simpan & Analisis";
+        }
+
+        function resetGradeInputs() {
+            document.querySelectorAll('.mapel-score-field').forEach(input => {
+                input.value = '';
+            });
+        }
+
+        // CRUD & Computation Core Logic
+        function saveData() {
+            const nama = document.getElementById('in-nama').value.trim();
+            const wali = document.getElementById('in-wali').value.trim();
+            const kelas = document.getElementById('in-kelas').value;
+            const tahun = document.getElementById('in-tahun').value.trim();
+
+            const inputFields = document.querySelectorAll('.mapel-score-field');
+            let isAllFilled = true;
+            let totalScore = 0;
+            const scoresMatrix = {};
+
+            // Validation limits
+            inputFields.forEach(input => {
+                const valStr = input.value.trim();
+                if (valStr === '') {
+                    isAllFilled = false;
+                }
+                const num = parseFloat(valStr);
+                if (isNaN(num) || num < 0 || num > 100) {
+                    isAllFilled = false;
+                }
+                scoresMatrix[input.dataset.mapel] = num;
+                totalScore += num;
+            });
+
+            if (!isAllFilled) {
+                alert('Harap lengkapi seluruh 13 nilai mata pelajaran dengan angka valid (0 - 100)!');
+                return;
+            }
+
+            const averageScore = parseFloat((totalScore / listMapel.length).toFixed(1));
+
+            if (editingId !== null) {
+                // Edit Case
+                const index = dataset.findIndex(item => item.id === editingId);
+                if (index !== -1) {
+                    dataset[index] = {
+                        id: editingId,
+                        nama,
+                        wali,
+                        kelas,
+                        tahun,
+                        scores: scoresMatrix,
+                        avg: averageScore
+                    };
+                }
+                editingId = null;
+                document.getElementById('btn-save').innerHTML = "✨ Simpan & Analisis";
+                showChatMessage(`🐱✨ Data nilai <b>${nama}</b> berhasil diperbarui! Aku telah menyusun ulang peringkat paralel.`);
+            } else {
+                // New Student Entry Case
+                const newRecord = {
+                    id: Date.now(),
+                    nama,
+                    wali,
+                    kelas,
+                    tahun,
+                    scores: scoresMatrix,
+                    avg: averageScore
+                };
+                dataset.push(newRecord);
+                showChatMessage(`🐱✨ Yey! Nilai milik <b>${nama}</b> berhasil tersimpan ke sistem. Yuk check peringkatnya di tabel bawah! Rata-ratamu adalah <b>${averageScore}</b>.`);
+            }
+
+            // Real-time rank calculation & table styling
+            recalculateAndRender(nama, averageScore, scoresMatrix);
+        }
+
+        function recalculateAndRender(currentStudentName, currentAverage, scoresMatrix) {
+            // Sort student list by values descending
+            dataset.sort((a, b) => b.avg - a.avg);
+
+            renderTable();
+            updateDisplayStatistics(currentStudentName, currentAverage, scoresMatrix);
+        }
+
+        function updateDisplayStatistics(studentName, average, scoresMatrix) {
+            // Stat 1: Set average with nice presentation
+            document.getElementById('val-avg').innerText = average.toFixed(1);
+
+            // Stat 2: Identify current calculated parallel rank index
+            const rankPosition = dataset.findIndex(item => item.nama === studentName) + 1;
+            document.getElementById('val-rank').innerText = rankPosition > 0 ? `#${rankPosition}` : "-";
+
+            // Stat 3: Analyze predictive school chance badge
+            const statusBadge = document.getElementById('val-status');
+            statusBadge.className = 'stat-badge-custom'; // reset styles
+
+            if (average >= 90) {
+                statusBadge.innerText = "Sangat Tinggi 🌟";
+                statusBadge.classList.add('badge-excellent');
+            } else if (average >= 80) {
+                statusBadge.innerText = "Tinggi 👍";
+                statusBadge.classList.add('badge-good');
+            } else if (average >= 70) {
+                statusBadge.innerText = "Cukup Belajar ⚡";
+                statusBadge.classList.add('badge-warning');
+            } else {
+                statusBadge.innerText = "Perlu Fokus Belajar 📈";
+                statusBadge.classList.add('badge-danger');
+            }
+
+            // High precision responsive SVG bar chart generation
+            const barContainer = document.getElementById('chart-bars-target');
+            barContainer.innerHTML = '';
+
+            for (const mapel of listMapel) {
+                const rawScore = scoresMatrix[mapel] || 0;
+                const shortMapelName = mapelShort[mapel] || mapel.substring(0, 4);
+
+                const col = document.createElement('div');
+                col.className = 'chart-col';
+
+                col.innerHTML = `
+                    <div class="bar-tooltip">${mapel}: <b>${rawScore}</b></div>
+                    <div class="bar" style="height: ${rawScore}%"></div>
+                    <div class="bar-label" title="${mapel}">${shortMapelName}</div>
+                `;
+                barContainer.appendChild(col);
+            }
+
+            // Auto-Calculated Best and Focus subjects tags
+            let maxScore = -1;
+            let minScore = 101;
+            let bestMapel = "";
+            let worstMapel = "";
+
+            for (const mapel of listMapel) {
+                const score = scoresMatrix[mapel];
+                if (score > maxScore) {
+                    maxScore = score;
+                    bestMapel = mapel;
+                }
+                if (score < minScore) {
+                    minScore = score;
+                    worstMapel = mapel;
+                }
+            }
+
+            document.getElementById('best-subject-lbl').innerText = `${bestMapel} (${maxScore})`;
+            document.getElementById('worst-subject-lbl').innerText = `${worstMapel} (${minScore})`;
+
+            // Prompt cat assistant feedback instantly
+            generateInstantAIAdvice(studentName, average, bestMapel, maxScore, worstMapel, minScore);
+        }
+
+        function renderTable() {
+            const tableBody = document.getElementById('table-body-target');
+            const emptyMsg = document.getElementById('empty-msg');
+            tableBody.innerHTML = '';
+
+            if (dataset.length === 0) {
+                emptyMsg.style.display = 'block';
+                return;
+            }
+
+            emptyMsg.style.display = 'none';
+
+            dataset.forEach((student, pos) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="font-weight: 700;">${escapeHtml(student.nama)}</td>
+                    <td style="color: var(--text-muted); font-size: 11.5px; font-weight: 600;">${student.kelas}</td>
+                    <td style="font-family: var(--font-mono); font-weight: 700;">${student.avg.toFixed(1)}</td>
+                    <td>
+                        <span class="stat-badge-custom ${pos === 0 ? 'badge-excellent' : 'badge-neutral'}" style="font-size: 11px;">
+                            🏆 #${pos + 1}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="action-cell">
+                            <button class="actions-btn btn-tbl-edit" onclick="startEditStudent(${student.id})">Edit</button>
+                            <button class="actions-btn btn-tbl-delete" onclick="triggerDeleteData(${student.id})">Hapus</button>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        // Data modification actions
+        function startEditStudent(studentId) {
+            const record = dataset.find(item => item.id === studentId);
+            if (!record) return;
+
+            // Load values to edit in the biodata page
+            document.getElementById('in-nama').value = record.nama;
+            document.getElementById('in-wali').value = record.wali;
+            document.getElementById('in-kelas').value = record.kelas;
+            document.getElementById('in-tahun').value = record.tahun;
+
+            // Update inputs values inside dashboard page score input rows
+            document.querySelectorAll('.mapel-score-field').forEach(input => {
+                const subjectName = input.dataset.mapel;
+                input.value = record.scores[subjectName] !== undefined ? record.scores[subjectName] : '';
+            });
+
+            // Set current active student info in headers
+            document.getElementById('dash-title').innerText = record.nama;
+            document.getElementById('dash-meta').innerText = `${record.kelas} | Wali: ${record.wali} | TA: ${record.tahun}`;
+
+            // Set editing ID state
+            editingId = studentId;
+            document.getElementById('btn-save').innerHTML = "💾 Perbarui Data";
+
+            // Inform user to edit
+            showChatMessage(`✏️ Kamu sedang mengedit data nilai <b>${record.nama}</b>. Ubah data nilai di panel kiri lalu tekan <b>Perbarui Data</b>.`);
+            
+            // Smoothly scrolls user top side
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function triggerDeleteData(studentId) {
+            pendingDeleteId = studentId;
+            document.getElementById('modal-delete-backdrop').classList.add('active');
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('modal-delete-backdrop').classList.remove('active');
+            pendingDeleteId = null;
+        }
+
+        function applyDeleteData() {
+            if (pendingDeleteId === null) return;
+
+            // Remove item
+            dataset = dataset.filter(item => item.id !== pendingDeleteId);
+            
+            closeDeleteModal();
+            renderTable();
+
+            // Sumply reassess stats
+            if (dataset.length > 0) {
+                // If there are students remaining, update to first candidate as a reference point of the dashboard
+                dataset.sort((a, b) => b.avg - a.avg);
+                const firstUser = dataset[0];
+                updateDisplayStatistics(firstUser.nama, firstUser.avg, firstUser.scores);
+                showChatMessage(`🗑️ Data siswa telah berhasil dihapus dari database. Peringkat paralel kelas diperbarui secara otomatis!`);
+            } else {
+                // Reset dashboard completely to zero as specified
+                document.getElementById('val-avg').innerText = '0';
+                document.getElementById('val-rank').innerText = '-';
+                
+                const valStatus = document.getElementById('val-status');
+                valStatus.innerText = '-';
+                valStatus.className = 'stat-badge-custom badge-neutral';
+
+                document.getElementById('chart-bars-target').innerHTML = '';
+                document.getElementById('best-subject-lbl').innerText = '-';
+                document.getElementById('worst-subject-lbl').innerText = '-';
+
+                showChatMessage(`📢 Semua data siswa telah dihapus. Tabel ranking kembali kosong.`);
+            }
+        }
+
+        // Automated AI suggestion assistant responses
+        function generateInstantAIAdvice(name, avg, bestMapel, maxS, worstMapel, minS) {
+            let coreAdvice = "";
+
+            if (avg >= 90) {
+                coreAdvice = `<b>Maju terus, ${name}!</b> Rata-ratamu mencapai <b>${avg}</b>. Ini adalah prestasi luar biasa! 🎉 Peluangmu masuk SMA favorit impian sangat tinggi (90%+). Pelajaran terbaikmu adalah <b>${bestMapel}</b> (${maxS}). Tetap rindukan materi pelajaran <b>${worstMapel}</b> agar pencapaianmu seimbang sempurna!`;
+            } else if (avg >= 80) {
+                coreAdvice = `<b>Keren sekali, ${name}!</b> Rata-ratamu berada pada angka solid <b>${avg}</b>. Kamu memiliki minat besar di bidang <b>${bestMapel}</b> (${maxS}). Tantanganmu sekarang adalah mendongkrak mata pelajaran <b>${worstMapel}</b> yang mencatat nilai terendah sebesar <b>${minS}</b> agar peluang masuk SMA unggulan semakin meyakinkan! 💪`;
+            } else if (avg >= 70) {
+                coreAdvice = `<b>Kerja bagus, ${name}!</b> Nilai rata-rata <b>${avg}</b> merupakan modal yang berharga. Fokus utama kamu sekarang adalah menyusun strategi peningkatan untuk mapel <b>${worstMapel}</b> (${minS}). Coba pelajari materinya lebih awal dan buat peta konsep belajar sederhana. Kamu pasti sanggup! 📈`;
+            } else {
+                coreAdvice = `<b>Jangan pesimis ya, ${name}!</b> Setiap ada usaha, di situ pasti ada jalan. Rata-rata <b>${avg}</b> dapat kita tingkatkan bersama. Cari kawan diskusi untuk belajar kelompok, kurangi begadang, dan prioritaskan penguasaan materi di mapel <b>${worstMapel}</b> (${minS}).`;
+            }
+
+            showChatMessage(coreAdvice);
+        }
+
+        function sendQuickPill(type) {
+            const inputField = document.getElementById('chat-input-el');
+            inputField.value = type;
+            sendCustomChat();
+        }
+
+        function sendCustomChat() {
+            const inputField = document.getElementById('chat-input-el');
+            const query = inputField.value.trim();
+            if (!query) return;
+
+            // Display user bubble
+            appendUserBubble(query);
+            inputField.value = '';
+
+            // Generate responses based on values
+            setTimeout(() => {
+                let textResponse = "Aku siap membantumu kapan saja! Coba klik tombol pintasan tips, motivasi, atau peluang di atas ya! 🐱✨";
+                const qLower = query.toLowerCase();
+
+                // Get current active student stats for context
+                const activeAvgText = document.getElementById('val-avg').innerText;
+                const activeAvg = parseFloat(activeAvgText) || 0;
+                const currentName = document.getElementById('dash-title').innerText;
+
+                if (qLower.includes("tips") || qLower.includes("belajar") || qLower.includes("tips belajar")) {
+                    textResponse = `<b>Tips Belajar Terarah ala StudyMetric</b> 🐱✨:<br/>
+                    1. <b>Metode Spaced Repetition</b>: Belajar 30 menit setiap hari jauh lebih membekas dibanding Sistem Kebut Semalam.<br/>
+                    2. <b>Aktif Mengajar</b>: Jelaskan materi pelajaran ke teman dekat/kucing kesayangan agar daya serap otak makin kuat.<br/>
+                    3. <b>Identifikasi Kelemahan</b>: Fokuskan perhatian jam belajar pertama pada mapel berkategori rendah terlebih dahulu!`;
+                } 
+                else if (qLower.includes("motivasi") || qLower.includes("semangat")) {
+                    textResponse = `<b>Motivasi Hari Ini</b> 🔥:<br/>
+                    <i>"Keberhasilan tidak diukur dari posisi akademik hari ini, melainkan dari konsistensi usaha untuk melangkah ke depan."</i> Jangan kurangi besarnya impianmu masuk SMA favorit kandidat, tapi tingkatkan kualitas kedisiplinan belajarmu hari ini! Kamu luar biasa! 🐱📚`;
+                } 
+                else if (qLower.includes("peluang") || qLower.includes("sma") || qLower.includes("analisis")) {
+                    if (activeAvg === 0) {
+                        textResponse = "Harap masukkan nilai mata pelajaran terlebih dahulu untuk menganalisis peluang lolos SMA favorit kamu ya! ✨";
+                    } else if (activeAvg >= 90) {
+                        textResponse = `Berdasarkan rata-ratamu <b>${activeAvg}</b>, kamu memiliki <b>Peluang Sangat Tinggi (95%+)</b> masuk SMA Unggulan atau SMA Favorit utama! Berkas prestasimu amat menawan.`;
+                    } else if (activeAvg >= 80) {
+                        textResponse = `Dengan nilai rata-rata <b>${activeAvg}</b>, peluang masuk SMA Unggulan tergolong <b>Tinggi & Potensial (80%+)</b>. Sedikit peningkatan nilai di semester depan akan mengunci posisimu!`;
+                    } else {
+                        textResponse = `Peluang masuk SMA Favorit saat ini berkisar <b>Cukup (50%-60%)</b>. Tingkatkan fokus belajarmu pada subyek-subyek yang masih berada di bawah angka 80 ya!`;
+                    }
+                }
+                else if (qLower.includes("halo") || qLower.includes("hai") || qLower.includes("siapa")) {
+                    textResponse = `Halo ${currentName !== "Nama Lengkap" ? "<b>" + currentName + "</b>" : "teman"}! Aku Kitten Assistant dari StudyMetric. Ketik 'tips', 'motivasi', atau 'peluang' untuk konsultasi denganku! 🐱✨`;
+                }
+
+                showChatMessage(textResponse);
+            }, 300);
+        }
+
+        function showChatMessage(htmlText) {
+            const chatBox = document.getElementById('ai-messages-box');
+            
+            const aiBubble = document.createElement('div');
+            aiBubble.className = 'ai-bubble';
+            aiBubble.innerHTML = htmlText;
+            
+            chatBox.appendChild(aiBubble);
+            
+            // Auto scroll down smoothly
+            chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: 'smooth' });
+        }
+
+        function appendUserBubble(text) {
+            const chatBox = document.getElementById('ai-messages-box');
+            
+            const userBubble = document.createElement('div');
+            userBubble.className = 'user-bubble';
+            userBubble.innerText = text;
+            
+            chatBox.appendChild(userBubble);
+            chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: 'smooth' });
+        }
+
+        // HTML Escape prevention helper
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "StudyMetric",
+  "description": "Aplikasi analisis nilai rata-rata dan ranking siswa untuk mengukur peluang masuk SMA Unggulan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
